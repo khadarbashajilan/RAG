@@ -7,3 +7,4 @@ __pycache__/
 *.pyc
 *.pdf
 .DS_Store
+*.db-*
