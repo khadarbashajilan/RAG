@@ -125,6 +125,7 @@ def _handle_command(session: ChatSession, raw: str) -> bool:
 
 
 def chat_loop(session: ChatSession) -> None:
+    """Read input and run commands or turns until the user leaves."""
     _banner(session.model)
     console.print(
         "[dim]Commands: /exit  /clear  /model  /models  /help[/dim]\n"
@@ -138,6 +139,8 @@ def chat_loop(session: ChatSession) -> None:
             return
 
         stripped = query.strip()
+        if not stripped:
+            continue
         if stripped.lower().startswith("/") or stripped.lower() in ("exit", "0"):
             if not _handle_command(session, stripped):
                 return
