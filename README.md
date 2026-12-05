@@ -12,6 +12,26 @@ The result is an AI assistant capable of providing practical Stoic insights whil
 
 ---
 
+## Two Apps in One Repo
+
+| | CLI app | Telegram bot |
+|---|---|---|
+| Code | `stoic_rag/` (Python) | `telegram/` (JavaScript) |
+| Status | Usable | Tested locally only; waiting for Telegram Serverless beta access |
+| Run | `./run.sh` or `uv run stoic-rag` | See [Telegram Bot](#telegram-bot-serverless) |
+| Search | `gemini-embedding-2`, index `meditations-gemini` | Same model and index |
+| Chat models | `FREE_MODELS` in `stoic_rag/config.py` | `MODELS` in `telegram/tgcloud/lib/config.js` (`gemini-3.5-flash-lite` first) |
+| When it searches | The agent decides | On every message |
+| Memory | Local SQLite with summarisation | Telegram's database with its own running summary |
+| Users | Whoever runs it | The owner only |
+
+The two do not share conversation history or code. A change to the prompt or a setting in one
+must be repeated in the other. Both need the book ingested once with `uv run stoic-rag-ingest`.
+
+The rest of this README describes the CLI app unless it says otherwise.
+
+---
+
 ## Key Features
 
 * Retrieval-Augmented Generation (RAG) architecture
