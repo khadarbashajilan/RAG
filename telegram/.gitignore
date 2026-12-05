@@ -1,0 +1,4 @@
+.tgcloud/
+node_modules/
+# API keys: never commit. This file is still uploaded to Telegram on push.
+tgcloud/lib/secrets.js
