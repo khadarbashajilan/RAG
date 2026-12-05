@@ -31,3 +31,6 @@ export const SEARCH_LAMBDA = 0.5;
 export const MAX_OUTPUT_TOKENS = 4096;
 export const TEMPERATURE = 0.7;
 export const THINKING_LEVEL = 'low';
+
+/** Messages with fewer words than this are searched with the previous one. */
+export const SHORT_MESSAGE_WORDS = 8;

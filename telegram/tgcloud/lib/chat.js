@@ -6,6 +6,7 @@ import { searchPassages } from './retrieval.js';
 import { generate } from './gemini.js';
 import { SYSTEM_PROMPT } from './prompt.js';
 import { loadContext } from './history.js';
+import { searchText } from './text.js';
 
 /**
  * Answer a user message.
@@ -17,7 +18,8 @@ import { loadContext } from './history.js';
  */
 export async function answer(chatId, userText) {
   const { summary, messages } = await loadContext(chatId);
-  const passages = await searchPassages(userText);
+  const previous = messages.findLast((m) => m.role === 'user')?.content;
+  const passages = await searchPassages(searchText(userText, previous));
   const teaching = passages.length
     ? passages.map((p, i) => `[Teaching ${i + 1}]\n${p}`).join('\n\n')
     : '(no passage found)';
