@@ -5,6 +5,7 @@
 import { api } from 'sdk';
 import { answer } from '../lib/chat.js';
 import { OWNER_ID } from '../lib/config.js';
+import { saveExchange } from '../lib/history.js';
 
 /**
  * Handle one message. Only the owner, in a private chat, gets answers.
@@ -28,7 +29,9 @@ export default async function (message, ctx, ownerId = OWNER_ID) {
   }
   try {
     await api.sendChatAction({ chat_id, action: 'typing' });
-    await api.sendMessage({ chat_id, text: await answer(message.text) });
+    const reply = await answer(chat_id, message.text);
+    await api.sendMessage({ chat_id, text: reply });
+    await saveExchange(chat_id, message.text, reply);
   } catch (e) {
     console.error(String(e.message));
     await api.sendMessage({ chat_id, text: 'Something went wrong. Please try again shortly.' });

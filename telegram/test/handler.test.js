@@ -1,6 +1,7 @@
 /** Tests for the message handler. @module handler.test */
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import '../tgcloud/schema.js';
 import handler from '../tgcloud/handlers/message.js';
 import { sent } from './sdk.js';
 import { fakeApis, json } from './helpers.js';
@@ -34,4 +35,11 @@ test('reports a failure readably', async () => {
   fakeApis(() => json({}, 500));
   await handler(message('hi'), {}, OWNER);
   assert.match(replies()[0], /went wrong/);
+});
+
+test('a follow-up sees the earlier exchange', async () => {
+  const log = fakeApis();
+  await handler(message('first question'), {}, OWNER);
+  await handler(message('and then?'), {}, OWNER);
+  assert.ok(log.at(-1).body.contents.some((c) => c.parts[0].text === 'first question'));
 });

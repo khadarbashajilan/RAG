@@ -1,10 +1,20 @@
-import { table, integer, text } from 'sdk/db';
+/**
+ * Database tables. After changing this file run `npx tgcloud push`, then `npx tgcloud migrate`.
+ * @module schema
+ */
+import { table, integer, text, index } from 'sdk/db';
 
-// Your database tables go here as named exports. Deploying this file registers the
-// schema; applying the changes (a migration) updates the database.
+export const history = table('history', {
+  id:        integer('id').primaryKey({ autoIncrement: true }),
+  chatId:    integer('chat_id').notNull(),
+  role:      text('role').notNull(),
+  content:   text('content').notNull(),
+  createdAt: integer('created_at').notNull(),
+}, (t) => ({ byChat: index('history_chat_id').on(t.chatId, t.id) }));
 
-// Uncomment to define your first table:
-// export const users = table('users', {
-//   id:   integer('id').primaryKey({ autoIncrement: true }),
-//   name: text('name').notNull(),
-// });
+export const summaries = table('summaries', {
+  chatId:        integer('chat_id').primaryKey(),
+  summary:       text('summary').notNull(),
+  lastMessageId: integer('last_message_id').notNull(),
+  updatedAt:     integer('updated_at').notNull(),
+});
