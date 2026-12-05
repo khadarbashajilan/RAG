@@ -20,10 +20,9 @@ load_dotenv()
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = Path(os.getenv("STOIC_RAG_DATA_DIR", PROJECT_ROOT / "data"))
 
-REQUIRED_KEYS = ("MISTRAL_API_KEY", "GEMINI_API_KEY", "PINECONE_API_KEY")
+REQUIRED_KEYS = ("GEMINI_API_KEY", "PINECONE_API_KEY")
 
 KEY_SOURCES = {
-    "MISTRAL_API_KEY": "https://console.mistral.ai",
     "GEMINI_API_KEY": "https://aistudio.google.com/app/apikey",
     "PINECONE_API_KEY": "https://app.pinecone.io",
 }
@@ -154,8 +153,8 @@ def get_settings() -> Settings:
         pdf_path=DATA_DIR / _env_str("STOIC_RAG_PDF", PDF_FILENAME),
         checkpoint_path=DATA_DIR / _db_filename(),
         thread_id=_env_str("STOIC_RAG_THREAD_ID", "1"),
-        embedding_model=_env_str("EMBEDDING_MODEL", "mistral-embed"),
-        index_name=_env_str("PINECONE_INDEX", "meditations-mistral"),
+        embedding_model=_env_str("EMBEDDING_MODEL", "gemini-embedding-2"),
+        index_name=_env_str("PINECONE_INDEX", "meditations-gemini"),
         index_dimension=_env_int("PINECONE_DIMENSION", 1024),
         index_metric=_env_str("PINECONE_METRIC", "cosine"),
         index_cloud=_env_str("PINECONE_CLOUD", "aws"),

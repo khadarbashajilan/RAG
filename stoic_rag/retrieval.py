@@ -9,13 +9,14 @@ from __future__ import annotations
 from functools import lru_cache
 
 from langchain_core.tools import tool
-from langchain_mistralai import MistralAIEmbeddings
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_pinecone import PineconeVectorStore
 
 from .config import (
     NO_PASSAGES_REPLY,
     OUT_OF_SCOPE,
     OUT_OF_SCOPE_REPLY,
+    get_key,
     get_settings,
 )
 from .query import clean_query
@@ -28,8 +29,21 @@ SEARCH_TOOL_DESCRIPTION = (
 
 
 @lru_cache(maxsize=1)
-def get_embeddings() -> MistralAIEmbeddings:
-    return MistralAIEmbeddings(model=get_settings().embedding_model)
+def get_embeddings() -> GoogleGenerativeAIEmbeddings:
+    """Return the shared Gemini embedding client.
+
+    Vectors are truncated to the index dimension. Queries and documents must
+    use the same model, so changing it means ingesting into a new index.
+
+    Raises:
+        MissingKeysError: if GEMINI_API_KEY is not set.
+    """
+    settings = get_settings()
+    return GoogleGenerativeAIEmbeddings(
+        model=settings.embedding_model,
+        api_key=get_key("GEMINI_API_KEY"),
+        output_dimensionality=settings.index_dimension,
+    )
 
 
 @lru_cache(maxsize=1)

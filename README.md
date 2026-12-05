@@ -59,10 +59,10 @@ LangGraph Agent  ──  Summarization Middleware (over 2000 tokens, keep last 1
       Heuristic Query Cleanup (local, no API call)
             │  "how do i dweal w fwar?" → "how do i deal w fear?"
             ▼
-      Mistral Embeddings (mistral-embed, 1024-dim)
+      Gemini Embeddings (gemini-embedding-2, 1024-dim)
             │
             ▼
-      Pinecone MMR (meditations-mistral, k=3)
+      Pinecone MMR (meditations-gemini, k=3)
             │
             ▼
       Relevant Passages
@@ -87,7 +87,7 @@ LangGraph Agent  ──  Summarization Middleware (over 2000 tokens, keep last 1
 * Python 3.12+
 * LangChain + LangGraph (agent framework)
 * Google Gemini free-tier rotation (default `gemini-3.5-flash` plus 10 fallback flash models, `max_output_tokens=4096`, `thinking_level=low` on Gemini 3+ models only)
-* Mistral Embed (embeddings, 1024 dims)
+* Gemini Embedding 2 (embeddings, 1024 dims)
 * Query preprocessing via heuristic cleanup (typo/filler stripping, out-of-scope detection) — no API call
 * Automatic model rotation when one model's free-tier daily quota runs out, with backoff retry for per-minute throttling
 * `/model`, `/models`, `/clear`, `/help` commands to inspect and switch the rotation and reset memory
@@ -130,11 +130,11 @@ The PDF version of *Meditations* is loaded and divided into manageable text chun
 
 ### 2. Embedding Generation
 
-Each chunk is converted into 1024-dimensional vector embeddings using Mistral's mistral-embed model.
+Each chunk is converted into 1024-dimensional vector embeddings using Google's gemini-embedding-2 model.
 
 ### 3. Vector Storage
 
-Generated embeddings are stored in a Pinecone serverless index (`meditations-mistral`) for efficient similarity search.
+Generated embeddings are stored in a Pinecone serverless index (`meditations-gemini`) for efficient similarity search.
 
 ### 4. Retrieval
 
@@ -220,7 +220,6 @@ Grounding responses in retrieved source material to improve factual and thematic
 * Python 3.12+
 * Pinecone Account
 * Google AI Studio API Key (free tier available)
-* Mistral API Key (free tier available)
 
 ### Installation
 
@@ -248,7 +247,6 @@ cp .env.example .env
 Update the values inside `.env` with your credentials:
 
 ```env
-MISTRAL_API_KEY=your_mistral_api_key
 GEMINI_API_KEY=your_gemini_api_key
 PINECONE_API_KEY=your_pinecone_api_key
 ```
@@ -265,7 +263,7 @@ TEMPERATURE=0.7
 `THINKING_LEVEL` is only sent to Gemini 3+ models (2.5 rejects it) and `TEMPERATURE` is only sent to non-`lite` models.
 
 Get your free Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey).
-Get your free Mistral API key from [Mistral AI Console](https://console.mistral.ai).
+The same Gemini key is used for replies and embeddings.
 
 > **Do not also export `GOOGLE_API_KEY`.** The `google-genai` SDK prefers `GOOGLE_API_KEY` over `GEMINI_API_KEY` and warns when both are set. `load_dotenv()` does not override variables that already exist in the environment, so a shell export silently overrides your `.env` value and the app runs on a different key than you think. If you see `Both GOOGLE_API_KEY and GEMINI_API_KEY are set`, remove the shell export.
 

@@ -31,10 +31,10 @@ def test_require_keys_names_every_missing_key(monkeypatch):
 
 def test_defaults_match_documented_behaviour():
     s = get_settings()
-    assert s.index_name == "meditations-mistral"
+    assert s.index_name == "meditations-gemini"
     assert s.index_dimension == 1024
     assert s.index_metric == "cosine"
-    assert s.embedding_model == "mistral-embed"
+    assert s.embedding_model == "gemini-embedding-2"
     assert (s.chunk_size, s.chunk_overlap) == (1000, 100)
     assert (s.search_k, s.search_fetch_k, s.search_lambda_mult) == (3, 6, 0.5)
     assert s.search_type == "mmr"
