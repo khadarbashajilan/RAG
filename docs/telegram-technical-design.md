@@ -1,6 +1,7 @@
 # Technical design: Stoic bot on Telegram Serverless
 
-Status: **design only, nothing built yet** (written 2026-12-05).
+Status: **built and tested locally; not yet run on Telegram** (2026-12-05).
+Serverless beta access is pending.
 Background and decisions: [telegram-serverless-plan.md](telegram-serverless-plan.md).
 
 ## 1. Scope
@@ -52,6 +53,11 @@ telegram/
       ├─ retrieval.js     # embedding and Pinecone
       ├─ mmr.js           # pure function
       ├─ gemini.js        # generation and model rotation
+      ├─ chat.js          # one turn: search, prompt, generate
+      ├─ summary.js       # folds old messages into the summary
+      ├─ commands.js      # slash commands
+      ├─ http.js          # JSON POST and ApiError
+      ├─ errors.js        # UserError
       ├─ history.js       # all database access
       └─ text.js          # pure helpers
 ```
@@ -63,10 +69,13 @@ telegram/
 | `retrieval.js` | `searchPassages(query)` | Up to 3 passage strings |
 | `mmr.js` | `mmr(queryVector, candidates, k, lambda)` | Selected candidates |
 | `gemini.js` | `generate({ system, contents, preferred })` | `{ text, model, finishReason }` |
+| `chat.js` | `answer(chatId, text)` | Reply text |
+| `summary.js` | `summariseIfDue(chatId)` | |
+| `commands.js` | `runCommand(chatId, text)` | Reply text |
 | `history.js` | `claimUpdate(updateId)` | `false` if already seen |
 | | `loadContext(chatId)` | `{ summary, messages }` |
 | | `saveExchange(chatId, userText, replyText)` | |
-| | `summariseIfDue(chatId, preferred)` | |
+| | `saveSummary(chatId, summary, lastId, previousLastId)` | |
 | | `clearChat(chatId)` | |
 | | `getModel(chatId)`, `setModel(chatId, name)` | |
 | | `markSpent(model)`, `spentToday()` | |
@@ -298,6 +307,15 @@ README.
 **Done when:** the bot works in Telegram and the end-to-end checks pass.
 
 Phases 1 to 3 may be pushed to the platform for testing; phase 4 is the final release check.
+
+### Still to do once Serverless access arrives
+
+1. `npx tgcloud login`, then `npx tgcloud run lib/feasibility`.
+2. `npx tgcloud push` and `npx tgcloud migrate`; check the schema applies.
+3. Set `OWNER_ID` and push again.
+4. On a phone: chat, follow-up, 20 messages (summary appears), every command, a long reply.
+5. Confirm the summary runs after the reply, and that Pacific dates work.
+6. Remove `lib/feasibility.js`.
 
 ## 15. Git and code documentation guide
 

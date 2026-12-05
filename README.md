@@ -302,6 +302,31 @@ uv run pytest
 
 The suite covers query cleanup, the model router, LLM parameter gating, config defaults, chunk-ID stability, and the retry/quota helpers. It needs no API keys and makes no network calls.
 
+## Telegram Bot (Serverless)
+
+A private Telegram version lives in `telegram/`. It is tested locally only; running it needs
+access to Telegram's Serverless beta. Design: [docs/telegram-technical-design.md](docs/telegram-technical-design.md).
+
+```bash
+cd telegram
+npm install
+npm test                                      # local tests, no keys needed
+cp secrets.example.js tgcloud/lib/secrets.js  # then fill in your keys (git-ignored)
+```
+
+Set `PINECONE_HOST` in `tgcloud/lib/config.js`, then, once Serverless is enabled for your bot:
+
+```bash
+npx tgcloud login      # CLI access token from BotFather -> your bot -> Serverless -> CLI Access
+npx tgcloud push       # deploy; the keys in secrets.js are uploaded to Telegram
+npx tgcloud migrate    # create the database tables
+```
+
+Message the bot: it replies with your Telegram ID. Put it in `OWNER_ID` in `config.js` and
+run `npx tgcloud push` again.
+
+---
+
 ## Future Improvements
 
 * Web interface using Streamlit or React

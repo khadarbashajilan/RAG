@@ -1,6 +1,7 @@
 # Plan: Stoic bot on Telegram Serverless
 
-Status: **plan only, nothing built yet** (written 2026-12-05)
+Status: **built and tested locally; not yet run on Telegram** (2026-12-05).
+Where this plan and the code differ, see [the technical design](telegram-technical-design.md).
 
 ## Goal
 
