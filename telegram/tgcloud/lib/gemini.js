@@ -2,7 +2,9 @@
  * Reply generation with Gemini.
  * @module gemini
  */
-import { postJson } from './http.js';
+import { postJson, ApiError } from './http.js';
+import { markSpent, spentToday } from './history.js';
+import { UserError } from './errors.js';
 import { MODELS, MAX_OUTPUT_TOKENS, TEMPERATURE, THINKING_LEVEL } from './config.js';
 import { GEMINI_API_KEY } from './secrets.js';
 
@@ -43,12 +45,33 @@ async function call(model, system, contents) {
 }
 
 /**
- * Generate a reply with the default model.
+ * Generate a reply, moving to another model when one is unavailable.
  *
- * @param {{system: string, contents: object[]}} request - Prompt and conversation.
+ * @param {{system: string, contents: object[], preferred?: string}} request - Prompt,
+ *   conversation and the chosen model.
  * @returns {Promise<{text: string, model: string, finishReason: string}>} The reply.
- * @throws {Error} If generation fails.
+ * @throws {UserError} On a short rate limit, or when no model can answer.
+ * @throws {Error} On other failures.
  */
-export async function generate({ system, contents }) {
-  return call(MODELS[0], system, contents);
+export async function generate({ system, contents, preferred }) {
+  const start = Math.max(MODELS.indexOf(preferred), 0);
+  const spent = await spentToday();
+  const usable = [...MODELS.slice(start), ...MODELS.slice(0, start)].filter((m) => !spent.includes(m));
+  let serverErrors = 0;
+  for (const model of usable) {
+    try {
+      return await call(model, system, contents);
+    } catch (e) {
+      if (!(e instanceof ApiError)) throw e;
+      if (e.status === 429) {
+        // Only a per-day quota ID retires the model; free-tier markers also appear on short limits.
+        if (!e.body.includes('PerDay')) throw new UserError('Too many requests just now. Please try again in a minute.');
+        await markSpent(model);
+      } else if (e.status !== 404 && !(e.status >= 500 && ++serverErrors === 1)) {
+        throw e;
+      }
+      console.warn(`${model} unavailable (HTTP ${e.status}), trying the next model`);
+    }
+  }
+  throw new UserError('No model can answer right now. Daily quotas reset at midnight Pacific time.');
 }

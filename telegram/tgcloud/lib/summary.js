@@ -2,7 +2,7 @@
  * Folds old messages into a running summary.
  * @module summary
  */
-import { loadContext, saveSummary } from './history.js';
+import { loadContext, saveSummary, getModel } from './history.js';
 import { generate } from './gemini.js';
 import { SUMMARY_PROMPT } from './prompt.js';
 import { SUMMARY_TRIGGER, SUMMARY_BATCH } from './config.js';
@@ -20,6 +20,7 @@ export async function summariseIfDue(chatId) {
   const old = messages.slice(0, SUMMARY_BATCH);
   const transcript = old.map((m) => `${m.role}: ${m.content}`).join('\n');
   const result = await generate({
+    preferred: await getModel(chatId),
     system: SUMMARY_PROMPT,
     contents: [{ role: 'user', parts: [{ text: `Existing summary:\n${summary || '(none)'}\n\nNew messages:\n${transcript}` }] }],
   });

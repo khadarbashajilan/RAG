@@ -4,6 +4,7 @@
  */
 import { api } from 'sdk';
 import { answer } from '../lib/chat.js';
+import { UserError } from '../lib/errors.js';
 import { OWNER_ID } from '../lib/config.js';
 import { saveExchange, clearChat } from '../lib/history.js';
 import { summariseIfDue } from '../lib/summary.js';
@@ -40,7 +41,8 @@ export default async function (message, ctx, ownerId = OWNER_ID) {
     await saveExchange(chat_id, message.text, reply);
   } catch (e) {
     console.error(String(e.message));
-    await api.sendMessage({ chat_id, text: 'Something went wrong. Please try again shortly.' });
+    const text = e instanceof UserError ? e.message : 'Something went wrong. Please try again shortly.';
+    await api.sendMessage({ chat_id, text });
     return;
   }
   // After the reply, so the user does not wait. A failure only delays the summary.

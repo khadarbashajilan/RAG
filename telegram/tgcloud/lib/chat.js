@@ -5,7 +5,7 @@
 import { searchPassages } from './retrieval.js';
 import { generate } from './gemini.js';
 import { SYSTEM_PROMPT } from './prompt.js';
-import { loadContext } from './history.js';
+import { loadContext, getModel } from './history.js';
 import { searchText } from './text.js';
 
 /**
@@ -24,6 +24,7 @@ export async function answer(chatId, userText) {
     ? passages.map((p, i) => `[Teaching ${i + 1}]\n${p}`).join('\n\n')
     : '(no passage found)';
   const result = await generate({
+    preferred: await getModel(chatId),
     system: summary ? `${SYSTEM_PROMPT}\n\nBACKGROUND FROM EARLIER CONVERSATION:\n${summary}` : SYSTEM_PROMPT,
     contents: [
       ...messages.map((m) => ({ role: m.role, parts: [{ text: m.content }] })),

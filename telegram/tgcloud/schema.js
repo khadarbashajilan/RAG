@@ -18,3 +18,13 @@ export const summaries = table('summaries', {
   lastMessageId: integer('last_message_id').notNull(),
   updatedAt:     integer('updated_at').notNull(),
 });
+
+export const settings = table('settings', {
+  chatId: integer('chat_id').primaryKey(),
+  model:  text('model').notNull(),
+});
+
+export const spentModels = table('spent_models', {
+  model:       text('model').primaryKey(),
+  pacificDate: text('pacific_date').notNull(),
+});
