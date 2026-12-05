@@ -22,3 +22,12 @@ export const MODELS = [
   'gemini-4-hydrogen',
   'gemini-3-flash-preview',
 ];
+
+/** Numeric Telegram user ID of the owner. While 0, the bot only tells senders their ID. */
+export const OWNER_ID = 0;
+
+export const SEARCH_K = 3;
+export const SEARCH_LAMBDA = 0.5;
+export const MAX_OUTPUT_TOKENS = 4096;
+export const TEMPERATURE = 0.7;
+export const THINKING_LEVEL = 'low';
