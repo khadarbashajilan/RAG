@@ -7,6 +7,8 @@
   "scripts": {
     "deploy": "tgcloud push",
     "status": "tgcloud status",
-    "run": "tgcloud run"
-  }
+    "run": "tgcloud run",
+    "test": "node --import ./test/register.js --test \"test/*.test.js\""
+  },
+  "type": "module"
 }

@@ -253,6 +253,22 @@ it with real history.
 **If it fails:** switch to [the hosted Python plan](telegram-python-hosted-plan.md). If only
 the work after replying fails, summarise before replying on the turns that need it.
 
+### Phase 0 results (local only)
+
+Run on 2026-12-05 with Node 24, using `telegram/test/sdk.js` in place of the platform `sdk`.
+**Nothing has run on Telegram**: the Serverless beta access is still pending.
+
+| Check | Result |
+|---|---|
+| Gemini embedding | OK, 1024 numbers, 1.1 s |
+| Pinecone query | OK, 6 matches with values and `text`, 3.9 s |
+| `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` | OK, 6.4 s and 4.6 s |
+| `gemini-3.6-flash`, `gemini-3-flash-preview` | OK, about 14 s each |
+| `gemini-3.8-flash`, `gemini-4-hydrogen` | 503 high demand on this run |
+
+Still to check on the platform: time limits, work after replying, `Intl` time zones,
+database behaviour and `run` on a `lib/` module.
+
 ### Phase 1: core reply
 
 Build `config.js`, `prompt.js`, `retrieval.js`, `mmr.js`, a single-model `gemini.js`, and the
