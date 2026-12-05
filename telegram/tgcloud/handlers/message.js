@@ -1,13 +1,36 @@
-// handlers/message.js — runs on each `message` update. The file name is the
-// Telegram update type; the platform calls the default export with the matching
-// payload (here, a Message). The full update is available as `ctx.update`.
-
+/**
+ * Entry point for every incoming message.
+ * @module handlers/message
+ */
 import { api } from 'sdk';
+import { answer } from '../lib/chat.js';
+import { OWNER_ID } from '../lib/config.js';
 
-export default async function (message, ctx) {
-  // Echo the text back — replace with your own logic.
-  await api.sendMessage({
-    chat_id: message.chat.id,
-    text: `You said: ${message.text ?? '(no text)'}`,
-  });
+/**
+ * Handle one message. Only the owner, in a private chat, gets answers.
+ *
+ * @param {object} message - Telegram Message.
+ * @param {object} ctx - Invocation context.
+ * @param {number} [ownerId] - Allowed user ID; overridable for tests.
+ * @returns {Promise<void>}
+ */
+export default async function (message, ctx, ownerId = OWNER_ID) {
+  if (message.chat.type !== 'private') return;
+  const chat_id = message.chat.id;
+  if (!ownerId) {
+    await api.sendMessage({ chat_id, text: `Setup: set OWNER_ID in config.js. Your Telegram ID is ${message.from.id}.` });
+    return;
+  }
+  if (message.from.id !== ownerId) return;
+  if (!message.text) {
+    await api.sendMessage({ chat_id, text: 'I can only read text messages.' });
+    return;
+  }
+  try {
+    await api.sendChatAction({ chat_id, action: 'typing' });
+    await api.sendMessage({ chat_id, text: await answer(message.text) });
+  } catch (e) {
+    console.error(String(e.message));
+    await api.sendMessage({ chat_id, text: 'Something went wrong. Please try again shortly.' });
+  }
 }
