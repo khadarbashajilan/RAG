@@ -5,7 +5,7 @@
 import { api } from 'sdk';
 import { answer } from '../lib/chat.js';
 import { OWNER_ID } from '../lib/config.js';
-import { saveExchange } from '../lib/history.js';
+import { saveExchange, clearChat } from '../lib/history.js';
 import { summariseIfDue } from '../lib/summary.js';
 
 /**
@@ -29,6 +29,11 @@ export default async function (message, ctx, ownerId = OWNER_ID) {
     return;
   }
   try {
+    if (message.text.split(/[\s@]/)[0] === '/clear') {
+      await clearChat(chat_id);
+      await api.sendMessage({ chat_id, text: 'Conversation memory cleared.' });
+      return;
+    }
     await api.sendChatAction({ chat_id, action: 'typing' });
     const reply = await answer(chat_id, message.text);
     await api.sendMessage({ chat_id, text: reply });

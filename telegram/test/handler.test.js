@@ -43,3 +43,11 @@ test('a follow-up sees the earlier exchange', async () => {
   await handler(message('and then?'), {}, OWNER);
   assert.ok(log.at(-1).body.contents.some((c) => c.parts[0].text === 'first question'));
 });
+
+test('/clear forgets the conversation', async () => {
+  const log = fakeApis();
+  await handler(message('remember this'), {}, OWNER);
+  await handler(message('/clear'), {}, OWNER);
+  await handler(message('what did I say?'), {}, OWNER);
+  assert.equal(log.at(-1).body.contents.length, 1);
+});
