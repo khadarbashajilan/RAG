@@ -6,6 +6,7 @@ import { api } from 'sdk';
 import { answer } from '../lib/chat.js';
 import { OWNER_ID } from '../lib/config.js';
 import { saveExchange } from '../lib/history.js';
+import { summariseIfDue } from '../lib/summary.js';
 
 /**
  * Handle one message. Only the owner, in a private chat, gets answers.
@@ -35,5 +36,8 @@ export default async function (message, ctx, ownerId = OWNER_ID) {
   } catch (e) {
     console.error(String(e.message));
     await api.sendMessage({ chat_id, text: 'Something went wrong. Please try again shortly.' });
+    return;
   }
+  // After the reply, so the user does not wait. A failure only delays the summary.
+  await summariseIfDue(chat_id).catch((e) => console.warn(String(e.message)));
 }

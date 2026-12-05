@@ -34,3 +34,7 @@ export const THINKING_LEVEL = 'low';
 
 /** Messages with fewer words than this are searched with the previous one. */
 export const SHORT_MESSAGE_WORDS = 8;
+
+/** Summarise once this many messages are unsummarised, folding in the oldest batch. */
+export const SUMMARY_TRIGGER = 20;
+export const SUMMARY_BATCH = 10;
