@@ -321,22 +321,21 @@ Phases 1 to 3 may be pushed to the platform for testing; phase 4 is the final re
 
 ### Rules
 
-- Use a separate branch for each phase: `telegram-bot-phase-<n>`, created from the previous
-  phase's branch (or from `main` once that phase is merged).
+- Two long-lived branches: `main` (CLI app) and `telegram-bot` (CLI app and bot). Bot work
+  happens on `telegram-bot`. CLI changes go to `main`, then `main` is merged into `telegram-bot`.
 - Commit and push after **every feature** in the table below, once its check passes.
 - One feature per commit. Do not commit broken or untested work.
 - Stage files by name. Review `git diff --staged` before committing.
 - Commit messages are short and say what changed. No AI attribution lines.
-- Open a pull request into `main` when a phase is done. Merge phases in order.
 - Never force-push.
 
 ```bash
-git switch -c telegram-bot-phase-1 telegram-bot-phase-0   # start of a phase
+git switch telegram-bot && git pull
 # build one feature, add docstrings, test it
 git add <files>
 git diff --staged
 git commit -m "add MMR selection"
-git push -u origin telegram-bot-phase-1   # later pushes: git push
+git push
 ```
 
 `git push` saves code to GitHub. `npx tgcloud push` deploys to Telegram. They are separate.
