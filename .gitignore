@@ -8,3 +8,7 @@ __pycache__/
 *.pdf
 .DS_Store
 *.db-*
+# Local files of the Telegram bot (branch telegram-bot); ignored here too so keys are never committed.
+telegram/node_modules/
+telegram/.tgcloud/
+telegram/tgcloud/lib/secrets.js

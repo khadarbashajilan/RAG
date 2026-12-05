@@ -12,6 +12,15 @@ The result is an AI assistant capable of providing practical Stoic insights whil
 
 ---
 
+## Branches
+
+| Branch | Contents |
+|---|---|
+| `main` | CLI app |
+| `telegram-bot` | CLI app and the Telegram bot |
+
+---
+
 ## Two Apps in One Repo
 
 | | CLI app | Telegram bot |
