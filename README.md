@@ -12,6 +12,15 @@ The result is an AI assistant capable of providing practical Stoic insights whil
 
 ---
 
+## Branches
+
+| Branch | Contents |
+|---|---|
+| `main` | CLI app |
+| `telegram-bot` | CLI app and the Telegram bot |
+
+---
+
 ## Key Features
 
 * Retrieval-Augmented Generation (RAG) architecture
