@@ -9,6 +9,4 @@ uv run stoic-rag-ingest  # once, with the PDF in data/
 uv run stoic-rag
 ```
 
-Telegram bot (not live yet): see `telegram/` and `docs/`.
-
 MIT License
