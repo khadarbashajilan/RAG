@@ -51,3 +51,11 @@ test('/clear forgets the conversation', async () => {
   await handler(message('what did I say?'), {}, OWNER);
   assert.equal(log.at(-1).body.contents.length, 1);
 });
+
+test('a repeated update is answered once', async () => {
+  fakeApis();
+  const ctx = { update: { update_id: 500 } };
+  await handler(message('once'), ctx, OWNER);
+  await handler(message('once'), ctx, OWNER);
+  assert.equal(replies().length, 1);
+});

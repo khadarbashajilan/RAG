@@ -7,7 +7,7 @@ import { answer } from '../lib/chat.js';
 import { UserError } from '../lib/errors.js';
 import { OWNER_ID } from '../lib/config.js';
 import { runCommand } from '../lib/commands.js';
-import { saveExchange } from '../lib/history.js';
+import { saveExchange, claimUpdate } from '../lib/history.js';
 import { summariseIfDue } from '../lib/summary.js';
 
 /**
@@ -31,6 +31,9 @@ export default async function (message, ctx, ownerId = OWNER_ID) {
     return;
   }
   try {
+    // Claimed before processing: a crash drops this message rather than answering it twice.
+    const updateId = ctx.update?.update_id;
+    if (updateId !== undefined && !(await claimUpdate(updateId))) return;
     if (message.text.startsWith('/')) {
       await api.sendMessage({ chat_id, text: await runCommand(chat_id, message.text) });
       return;

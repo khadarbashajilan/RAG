@@ -28,3 +28,8 @@ export const spentModels = table('spent_models', {
   model:       text('model').primaryKey(),
   pacificDate: text('pacific_date').notNull(),
 });
+
+export const updates = table('updates', {
+  updateId:  integer('update_id').primaryKey(),
+  createdAt: integer('created_at').notNull(),
+});

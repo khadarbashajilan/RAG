@@ -134,3 +134,18 @@ export async function spentToday() {
   const rows = await db.all('SELECT model FROM spent_models WHERE pacific_date = :day', { ':day': pacificDate() });
   return rows.map((r) => r.model);
 }
+
+/**
+ * Mark an update as being handled, and drop records older than three days.
+ *
+ * @param {number} updateId - Telegram update ID.
+ * @returns {Promise<boolean>} False if it was already claimed.
+ */
+export async function claimUpdate(updateId) {
+  await db.run('DELETE FROM updates WHERE created_at < :old', { ':old': now() - 3 * 86400 });
+  const { rowsAffected } = await db.run(
+    'INSERT OR IGNORE INTO updates (update_id, created_at) VALUES (:id, :at)',
+    { ':id': updateId, ':at': now() },
+  );
+  return rowsAffected === 1;
+}
