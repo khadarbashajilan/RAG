@@ -5,6 +5,7 @@
 import { api } from 'sdk';
 import { answer } from '../lib/chat.js';
 import { UserError } from '../lib/errors.js';
+import { splitMessage } from '../lib/text.js';
 import { OWNER_ID } from '../lib/config.js';
 import { runCommand } from '../lib/commands.js';
 import { saveExchange, claimUpdate } from '../lib/history.js';
@@ -40,7 +41,7 @@ export default async function (message, ctx, ownerId = OWNER_ID) {
     }
     await api.sendChatAction({ chat_id, action: 'typing' });
     const reply = await answer(chat_id, message.text);
-    await api.sendMessage({ chat_id, text: reply });
+    for (const part of splitMessage(reply)) await api.sendMessage({ chat_id, text: part });
     await saveExchange(chat_id, message.text, reply);
   } catch (e) {
     console.error(String(e.message));
