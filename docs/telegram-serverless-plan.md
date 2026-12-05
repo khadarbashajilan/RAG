@@ -27,7 +27,7 @@ Phase 0 tests what can be tested.
 ## Assumptions
 
 - The bot is for the owner only (decided).
-- The Pinecone index `meditations-mistral` is already populated.
+- The Pinecone index `meditations-gemini` is already populated.
 - Ingest stays in Python (`uv run stoic-rag-ingest`).
 
 ## Message flow
@@ -36,7 +36,7 @@ Phase 0 tests what can be tested.
 Telegram message
   -> owner check and duplicate-update check
   -> command? handle it and stop
-  -> Mistral embedding (a short follow-up is embedded with the previous message)
+  -> Gemini embedding (a short follow-up is embedded with the previous message)
   -> Pinecone query (6 candidates)
   -> MMR picks 3
   -> Gemini: system prompt + summary + unsummarised history + passages + message
@@ -56,7 +56,7 @@ telegram/
       ├─ config.js          # settings, model list, owner ID
       ├─ secrets.js         # API keys (git-ignored)
       ├─ prompt.js          # system prompt, ported from prompts.py
-      ├─ retrieval.js       # Mistral and Pinecone calls
+      ├─ retrieval.js       # embedding and Pinecone calls
       ├─ mmr.js             # MMR selection (no sdk import, testable locally)
       ├─ gemini.js          # reply generation and model rotation
       ├─ history.js         # history and running summary
@@ -81,7 +81,7 @@ telegram/
 
 | Service | Call | Notes |
 |---|---|---|
-| Mistral | `POST https://api.mistral.ai/v1/embeddings` | Model `mistral-embed`, same as ingest |
+| Gemini embeddings | `POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-2:embedContent` | 1024 dimensions, same model as ingest |
 | Pinecone | `POST https://<index-host>/query` | `topK: 6`, include values and metadata; copy the host from the Pinecone console into `config.js` |
 | Gemini | `POST https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent` | Keep the rules from `models.py`: `thinkingLevel` only on 3+, no `temperature` on `lite` |
 
@@ -89,7 +89,7 @@ Chunk text should be in the `text` metadata field (the LangChain default). Confi
 
 ## Models
 
-Gemini free tier only. Replies and summaries use the same model. Embeddings stay on `mistral-embed`.
+Gemini free tier only. Replies and summaries use the same model. Embeddings use `gemini-embedding-2` (Mistral was dropped: its API now needs a paid plan).
 
 | Order | Model | Note |
 |---|---|---|

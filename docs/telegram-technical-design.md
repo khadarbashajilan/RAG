@@ -16,7 +16,7 @@ Out of scope: ingest, other users, shared history with the CLI, non-text message
 ```text
 Telegram ──update──> handlers/message.js (Telegram Serverless)
                         ├─> built-in SQLite   history, summary, settings
-                        ├─> Mistral           embedding
+                        ├─> Gemini            embedding
                         ├─> Pinecone          passages
                         ├─> Gemini            reply and summary
                         └─> Bot API           send reply
@@ -29,7 +29,7 @@ From the [Serverless docs](https://core.telegram.org/bots/serverless):
 - ES modules only. Imports are limited to `sdk` and project modules. No npm packages.
 - A handler is `export default async function (message, ctx)`. The raw update is `ctx.update`.
 - `sdk` provides `db`, `api`, `fetch` and `BotApiError`. All database calls are async.
-- No foreign keys. Composite primary keys and transactions are not documented.
+- No foreign keys. Transactions are not documented.
 - `fetch` responses are capped at 30 MB.
 - `push` deploys code only. `migrate` applies schema changes.
 
@@ -49,7 +49,7 @@ telegram/
       ├─ config.js        # settings, model list, owner ID, Pinecone host
       ├─ secrets.js       # API keys, git-ignored
       ├─ prompt.js        # system and summary prompts
-      ├─ retrieval.js     # Mistral and Pinecone
+      ├─ retrieval.js     # embedding and Pinecone
       ├─ mmr.js           # pure function
       ├─ gemini.js        # generation and model rotation
       ├─ history.js       # all database access
@@ -128,8 +128,6 @@ export const updates = table('updates', {
 });
 ```
 
-The import path for the column factories must be confirmed against the scaffolded project.
-
 - `claimUpdate` runs `INSERT OR IGNORE` through `db.run` and checks `rowsAffected`.
 - A `spent_models` row counts only while `pacific_date` is today.
 - Rows in `updates` older than 3 days are deleted.
@@ -143,7 +141,7 @@ The request shapes below are to be confirmed in phase 0.
 
 | Call | Request | Response used |
 |---|---|---|
-| `POST https://api.mistral.ai/v1/embeddings`, `Authorization: Bearer` | `{ model: 'mistral-embed', input: [text] }` | `data[0].embedding` (1024 numbers) |
+| `POST .../v1beta/models/gemini-embedding-2:embedContent`, `x-goog-api-key` | `{ content: { parts: [{ text }] }, taskType: 'RETRIEVAL_QUERY', outputDimensionality: 1024 }` | `embedding.values` |
 | `POST https://<index-host>/query`, `Api-Key` | `{ vector, topK: 6, includeValues: true, includeMetadata: true }` | `matches[].values`, `matches[].metadata.text` |
 
 **MMR.** Pick 3 of the 6, with lambda 0.5 and cosine similarity. The first pick is the closest
@@ -246,7 +244,7 @@ it with real history.
 |---|---|
 | Create the bot, enable Serverless, scaffold, `npx tgcloud login` | Owner |
 | Add `secrets.js` to `.gitignore`, then add keys | Developer, then owner |
-| Call Mistral, Pinecone and Gemini; time each; confirm request shapes and the `text` field | Developer |
+| Call Pinecone and Gemini (embedding and replies); time each; confirm request shapes and the `text` field | Developer |
 | Try each model with its settings; capture a real 429 body if one occurs | Developer |
 | Check that Pacific dates can be computed with `Intl` | Developer |
 | Check that code still runs after `sendMessage`, long enough for a summary call | Developer |
@@ -289,22 +287,22 @@ Phases 1 to 3 may be pushed to the platform for testing; phase 4 is the final re
 
 ### Rules
 
-- Work on one branch per phase, created from up-to-date `main`: `feat/telegram-phase-<n>`.
+- Use a separate branch for each phase: `telegram-bot-phase-<n>`, created from the previous
+  phase's branch (or from `main` once that phase is merged).
 - Commit and push after **every feature** in the table below, once its check passes.
 - One feature per commit. Do not commit broken or untested work.
 - Stage files by name. Review `git diff --staged` before committing.
 - Commit messages are short and say what changed. No AI attribution lines.
-- Open a pull request when a phase is done. Merge it, then start the next phase.
-- Never force-push `main`.
+- Open a pull request into `main` when a phase is done. Merge phases in order.
+- Never force-push.
 
 ```bash
-git switch main && git pull
-git switch -c feat/telegram-phase-1
+git switch -c telegram-bot-phase-1 telegram-bot-phase-0   # start of a phase
 # build one feature, add docstrings, test it
 git add <files>
 git diff --staged
 git commit -m "add MMR selection"
-git push -u origin feat/telegram-phase-1   # later pushes: git push
+git push -u origin telegram-bot-phase-1   # later pushes: git push
 ```
 
 `git push` saves code to GitHub. `npx tgcloud push` deploys to Telegram. They are separate.
@@ -317,6 +315,7 @@ not be staged.
 
 | Phase | Feature | Commit message | Check first |
 |---|---|---|---|
+| 0 | Gemini embeddings and new index | `use gemini embeddings` | Tests pass, ingest completes, search returns passages |
 | 0 | Scaffold and ignore rules | `scaffold telegram bot` | Secrets file is ignored |
 | 0 | Feasibility results written into this document | `record telegram feasibility results` | All services respond |
 | 1 | Config and prompt | `add telegram config and prompt` | Module loads with `tgcloud run` |

@@ -12,7 +12,7 @@ Add a Telegram front end beside the CLI, reusing `ChatSession.ask()`.
 ## Assumptions
 
 - The bot is for the owner only.
-- The Pinecone index `meditations-mistral` is already populated.
+- The Pinecone index `meditations-gemini` is already populated.
 
 ## Design
 
@@ -110,7 +110,7 @@ The source PDF is not needed on the host.
 |---|---|---|
 | Code | Rewrite in JavaScript | Add one front end |
 | Server | None to manage | Yours |
-| LangChain and summarisation | Replaced; no summary at first | Kept |
+| LangChain and summarisation | Replaced by our own summary | Kept |
 | API keys | Uploaded to Telegram | Stay on your host |
 | Unknowns | Platform limits and cost | Hosting choice and cost |
 
